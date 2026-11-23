@@ -759,6 +759,76 @@ const RACES = [
       { driver: "bottas",      dnf: true, gap: "Mechanisches Versagen, Runde 3" },
     ]
   },
+  {
+    round: 13, gp: "Las Vegas", circuit: "Las Vegas Strip Circuit", date: "2026-11-23", laps: 18,
+    fastestLap: "hamilton",
+    /* Sprintwochenende, beide Sessions mit eigener CSV (20:33 und 21:25).
+       Strecke von emefka genannt, es lag kein Replay vor. laps geschätzt:
+       1812,1 s Gesamtzeit bei rund 1:41 Schnitt ergibt 18 Runden im Rennen
+       (das Protokoll reicht bis Runde 18), 596,0 s bei rund 1:39 ergeben 6
+       im Sprint.
+       Erstes Wochenende, an dem keiner von euch gewinnt: Sprint Verstappen,
+       Rennen Norris. Schnellste Rennrunde Hamilton (1:37.275) knapp vor
+       emefka (1:37.300), schnellste Sprintrunde L1chtfloh.
+       Spieler:in Williams = l1chtfloh, Spieler:in Ferrari = mauramir
+       (bestätigt). L1chtfloh fuhr wie in Mexiko Williams, deshalb steht
+       team in seinen Zeilen.                                               */
+    sprint: {
+      laps: 6,
+      fastestLap: "l1chtfloh",
+      results: [
+        { driver: "verstappen",  gap: "9:55.958" },
+        { driver: "norris",      gap: "+0.750" },
+        { driver: "alonso",      gap: "+0.970" },
+        { driver: "sainz",       gap: "+2.091" },
+        { driver: "perez",       gap: "+2.516" },
+        { driver: "l1chtfloh",   gap: "+4.744", team: "Williams" },
+        { driver: "stroll",      gap: "+5.690" },
+        { driver: "gasly",       gap: "+6.123" },
+        { driver: "piastri",     gap: "+6.713" },
+        { driver: "ocon",        gap: "+6.950" },
+        { driver: "bearman",     gap: "+7.310" },
+        { driver: "huelkenberg", gap: "+7.845" },
+        { driver: "hadjar",      gap: "+8.676" },
+        { driver: "hamilton",    gap: "+9.043" },
+        { driver: "russell",     gap: "+12.525" },
+        { driver: "antonelli",   gap: "+13.085" },
+        { driver: "mauramir",    gap: "+13.250" },
+        { driver: "lawson",      gap: "+13.312" },
+        { driver: "colapinto",   gap: "+13.506" },
+        { driver: "lindblad",    gap: "+13.932" },
+        { driver: "bottas",      gap: "+14.321" },
+        { driver: "emefka",      gap: "+23.306" },
+      ]
+    },
+    penalties: [
+      { t: "9:21.088", lap: 6, driver: "emefka", what: "Kurve abgekürzt", pen: "3 Sek." },
+    ],
+    results: [
+      { driver: "norris",      gap: "30:12.136" },
+      { driver: "piastri",     gap: "+0.201" },
+      { driver: "hamilton",    gap: "+4.527" },
+      { driver: "l1chtfloh",   gap: "+6.781", team: "Williams" },
+      { driver: "russell",     gap: "+7.000" },
+      { driver: "alonso",      gap: "+12.392" },
+      { driver: "hadjar",      gap: "+13.529" },
+      { driver: "emefka",      gap: "+14.733" },
+      { driver: "lawson",      gap: "+16.440" },
+      { driver: "antonelli",   gap: "+16.548" },
+      { driver: "sainz",       gap: "+16.999" },
+      { driver: "colapinto",   gap: "+18.535" },
+      { driver: "perez",       gap: "+19.593" },
+      { driver: "lindblad",    gap: "+20.136" },
+      { driver: "ocon",        gap: "+20.599" },
+      { driver: "stroll",      gap: "+21.013" },
+      { driver: "bottas",      gap: "+23.416" },
+      { driver: "huelkenberg", gap: "+24.404" },
+      { driver: "gasly",       gap: "+24.961" },
+      { driver: "verstappen",  gap: "+27.090" },
+      { driver: "bearman",     gap: "+27.278" },
+      { driver: "mauramir",    gap: "+54.710" },
+    ]
+  },
 ];
 
 /* Navigation ganz oben. Neue Einträge einfach anhängen — Reihenfolge hier
