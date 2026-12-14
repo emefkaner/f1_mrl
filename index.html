@@ -915,15 +915,16 @@ const RACES = [
      url   = Ziel; alles mit http(s) öffnet in einem neuen Tab
      note  = Tooltip beim Draufzeigen, optional                          */
 const LINKS = [
+  { label: "Offene Strecken",
+    url:   "#abstimmung",
+    note:  "Noch nicht gefahren — abstimmen, welche Strecke als Nächstes kommt",
+    hervor: true },
   { label: "KI-Rechner",
     url:   "https://www.f1laps.com/f1-26/ai-difficulty-calculator/",
     note:  "F1Laps: passende KI-Schwierigkeit für jede Strecke berechnen" },
   { label: "Setups",
     url:   "https://www.f1laps.com/f1-26/setups/",
     note:  "F1Laps: Setups je Auto und Strecke, für trocken und nass" },
-  { label: "Abstimmung",
-    url:   "#abstimmung",
-    note:  "Welche Strecke fahren wir als Nächstes?" },
 ];
 
 /* Der echte F1-Kalender 2026, in dieser Reihenfolge. Daraus entsteht die
@@ -932,7 +933,9 @@ const LINKS = [
      gp  = muss mit gp in RACES übereinstimmen — ein neues Rennen also mit
            genau diesem Namen eintragen, sonst bleibt es als offen stehen.
      id  = fester Schlüssel für die gespeicherten Stimmen, nie ändern.
-   Ein Rennen mit reverse: true (umgekehrte Strecke) hakt nichts ab.     */
+   Ein Rennen mit reverse: true (umgekehrte Strecke) hakt nichts ab.
+     imSpiel: false = gibt es in F1 25 mit dem 2026er Season Pack nicht;
+           steht dann nur als Hinweis unter der Abstimmung.              */
 const KALENDER = [
   { id: "melbourne",   gp: "Melbourne",         land: "Australien",     circuit: "Albert Park Circuit" },
   { id: "shanghai",    gp: "Shanghai",          land: "China",          circuit: "Shanghai International Circuit" },
@@ -951,7 +954,7 @@ const KALENDER = [
   { id: "monza",       gp: "Monza",             land: "Italien",        circuit: "Autodromo Nazionale Monza" },
   { id: "madrid",      gp: "Madrid",            land: "Spanien",        circuit: "Madring" },
   { id: "baku",        gp: "Baku",              land: "Aserbaidschan",  circuit: "Baku City Circuit" },
-  { id: "singapur",    gp: "Singapur",          land: "Singapur",       circuit: "Marina Bay Street Circuit" },
+  { id: "singapur",    gp: "Singapur",          land: "Singapur",       circuit: "Marina Bay Street Circuit", imSpiel: false },
   { id: "austin",      gp: "Austin",            land: "USA",            circuit: "Circuit of the Americas" },
   { id: "mexiko",      gp: "Mexiko-Stadt",      land: "Mexiko",         circuit: "Autódromo Hermanos Rodríguez" },
   { id: "brasilien",   gp: "Brasilien",         land: "Brasilien",      circuit: "Autódromo José Carlos Pace" },
@@ -1175,6 +1178,11 @@ table.pens .pliga{
 .vbtn:focus-visible,.vote-who .chip:focus-visible{outline:2px solid var(--white);outline-offset:2px}
 .vote-status{margin:12px 0 0;min-height:1.4em;font-family:var(--mono);font-size:12px;color:var(--muted)}
 .vote-status.err{color:#ff5a4d}
+.vote-note{margin:6px 0 0;font-size:12px;color:#61616c}
+.vote-note:empty{display:none}
+/* Hervorgehobener Navigationslink (Offene Strecken) */
+.topnav a.hl{color:var(--human);border-bottom-color:var(--human)}
+.topnav a.hl:hover{color:var(--white);border-bottom-color:var(--human)}
 @media (max-width:620px){
   .row{grid-template-columns:38px 4px 1fr auto;gap:10px;padding-right:12px}
   .gap{display:none}
@@ -1228,6 +1236,7 @@ table.pens .pliga{
     <div class="vote-who" id="vote-who"></div>
     <div class="tower" id="vote"></div>
     <p class="vote-status" id="vote-status" role="status" aria-live="polite"></p>
+    <p class="vote-note" id="vote-note"></p>
   </section>
 
   <footer>
@@ -1303,6 +1312,7 @@ function renderNav(){
   $("#topnav").innerHTML = LINKS.map(l => {
     const extern = /^https?:/i.test(l.url);
     return `<a href="${esc(l.url)}"`
+         + (l.hervor ? ' class="hl"' : "")
          + (extern ? ' target="_blank" rel="noopener noreferrer"' : "")
          + (l.note ? ` title="${esc(l.note)}"` : "")
          + `>${esc(l.label)}`
@@ -1499,11 +1509,12 @@ try { ich = localStorage.getItem(ICH_KEY); } catch (e) {}
 if (!WIR.some(d => d.id === ich)) ich = null;
 let geladen = false, speichert = false;
 
-function offeneStrecken(){
+function nochNichtGefahren(){
   return KALENDER
     .map((k, i) => ({ ...k, i, umgekehrt: RACES.find(r => r.gp === k.gp && r.reverse) }))
     .filter(k => !RACES.some(r => r.gp === k.gp && !r.reverse));
 }
+const offeneStrecken = () => nochNichtGefahren().filter(k => k.imSpiel !== false);
 
 function voteMeldung(text, fehler){
   const el = $("#vote-status");
@@ -1545,6 +1556,10 @@ function renderVote(){
         ${sperre ? "disabled" : ""} ${titel ? `title="${titel}"` : ""}>${meins ? "✓ Dabei" : "+ Stimme"}</button>
     </div>`;
   }).join("");
+
+  const fehlen = nochNichtGefahren().filter(k => k.imSpiel === false).map(k => k.gp);
+  $("#vote-note").textContent = fehlen.length
+    ? "Nicht in F1 25 enthalten und deshalb nicht wählbar: " + fehlen.join(", ") + "." : "";
 }
 
 async function ladeStimmen(){
