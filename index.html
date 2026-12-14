@@ -935,6 +935,9 @@ const LINKS = [
      id  = fester Schlüssel für die gespeicherten Stimmen, nie ändern.
    Auch ein Rennen mit reverse: true (umgekehrte Strecke) hakt die Strecke ab
    (Marc, 14.12.2026); sie steht dann im Hinweis unter der Abstimmung.
+     reverse: true = die umgekehrte Variante als eigene Wahlmöglichkeit. F1 25
+           hat genau drei: Spielberg, Silverstone, Zandvoort. Sie gilt erst als
+           gefahren, wenn ein Rennen mit diesem gp UND reverse: true existiert.
      imSpiel: false = gibt es in F1 25 mit dem 2026er Season Pack nicht;
            steht dann nur als Hinweis unter der Abstimmung.              */
 const KALENDER = [
@@ -962,6 +965,10 @@ const KALENDER = [
   { id: "lasvegas",    gp: "Las Vegas",         land: "USA",            circuit: "Las Vegas Strip Circuit" },
   { id: "katar",       gp: "Katar",             land: "Katar",          circuit: "Lusail International Circuit" },
   { id: "abudhabi",    gp: "Abu Dhabi",         land: "VAE",            circuit: "Yas Marina Circuit" },
+  // Umgekehrte Strecken, die F1 25 anbietet
+  { id: "spielberg-rev",   gp: "Spielberg",   land: "Österreich",     circuit: "Red Bull Ring, umgekehrte Richtung",       reverse: true },
+  { id: "silverstone-rev", gp: "Silverstone", land: "Großbritannien", circuit: "Silverstone Circuit, umgekehrte Richtung", reverse: true },
+  { id: "zandvoort-rev",   gp: "Zandvoort",   land: "Niederlande",    circuit: "Circuit Zandvoort, umgekehrte Richtung",   reverse: true },
 ];
 </script>
 
@@ -1165,6 +1172,7 @@ table.pens .pliga{
 .vrow .fans{margin-top:3px;font-family:var(--mono);font-size:12px;color:var(--human)}
 .vrow .fans:empty{display:none}
 .vrow .hint{color:#61616c;text-transform:none;letter-spacing:.02em}
+.vrow .rev{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--human);margin-left:6px}
 .vcount{font-family:var(--mono);font-weight:700;font-size:19px;text-align:right;min-width:52px}
 .vcount small{font-size:10px;color:var(--muted);font-weight:400;display:block;letter-spacing:.1em}
 .vcount.zero{color:#3d3d46}
@@ -1306,7 +1314,7 @@ table.pens .pliga{
 
   <section id="abstimmung">
     <h2>Nächste Strecke</h2>
-    <p class="vote-intro">Aus dem F1-Kalender 2026 noch nicht gefahren. Jeder von euch kann
+    <p class="vote-intro">Aus dem F1-Kalender 2026 noch nicht gefahren, dazu die umgekehrten Strecken aus F1 25. Jeder von euch kann
       beliebig viele Strecken ankreuzen — ganz oben steht, was die meisten fahren wollen.</p>
     <div class="vote-who" id="vote-who"></div>
     <div class="tower" id="vote"></div>
@@ -1587,7 +1595,7 @@ let geladen = false, speichert = false;
 function nochNichtGefahren(){
   return KALENDER
     .map((k, i) => ({ ...k, i }))
-    .filter(k => !RACES.some(r => r.gp === k.gp));
+    .filter(k => !RACES.some(r => r.gp === k.gp && (!k.reverse || r.reverse)));
 }
 const offeneStrecken = () => nochNichtGefahren().filter(k => k.imSpiel !== false);
 
@@ -1620,7 +1628,7 @@ function renderVote(){
       <div class="pos">${n + 1}</div>
       <div class="spine" style="background:${k.fans.length ? "var(--human)" : "var(--line)"}"></div>
       <div class="who">
-        <div class="nm">${k.gp}</div>
+        <div class="nm">${k.gp}${k.reverse ? ' <span class="rev">↺ umgekehrt</span>' : ""}</div>
         <div class="tm">${k.land}<span class="tag">${k.circuit}</span></div>
         <div class="fans">${k.fans.map(d => d.tag).join(" · ")}</div>
       </div>
@@ -1632,7 +1640,7 @@ function renderVote(){
 
   const offen = liste.length;
   $("#carinfo").innerHTML = `${offen} ${offen === 1 ? "Strecke" : "Strecken"} offen`
-    + (spitze > 0 ? ` · Favorit: <b>${liste.filter(k => k.fans.length === spitze).map(k => k.gp).join(", ")}</b>` : "");
+    + (spitze > 0 ? ` · Favorit: <b>${liste.filter(k => k.fans.length === spitze).map(k => k.gp + (k.reverse ? " umgekehrt" : "")).join(", ")}</b>` : "");
 
   const fehlen = nochNichtGefahren().filter(k => k.imSpiel === false).map(k => k.gp);
   const umgekehrt = RACES.filter(r => r.reverse).map(r => `${r.gp} (R${r.round})`);
