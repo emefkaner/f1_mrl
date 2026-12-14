@@ -933,7 +933,8 @@ const LINKS = [
      gp  = muss mit gp in RACES übereinstimmen — ein neues Rennen also mit
            genau diesem Namen eintragen, sonst bleibt es als offen stehen.
      id  = fester Schlüssel für die gespeicherten Stimmen, nie ändern.
-   Ein Rennen mit reverse: true (umgekehrte Strecke) hakt nichts ab.
+   Auch ein Rennen mit reverse: true (umgekehrte Strecke) hakt die Strecke ab
+   (Marc, 14.12.2026); sie steht dann im Hinweis unter der Abstimmung.
      imSpiel: false = gibt es in F1 25 mit dem 2026er Season Pack nicht;
            steht dann nur als Hinweis unter der Abstimmung.              */
 const KALENDER = [
@@ -1585,8 +1586,8 @@ let geladen = false, speichert = false;
 
 function nochNichtGefahren(){
   return KALENDER
-    .map((k, i) => ({ ...k, i, umgekehrt: RACES.find(r => r.gp === k.gp && r.reverse) }))
-    .filter(k => !RACES.some(r => r.gp === k.gp && !r.reverse));
+    .map((k, i) => ({ ...k, i }))
+    .filter(k => !RACES.some(r => r.gp === k.gp));
 }
 const offeneStrecken = () => nochNichtGefahren().filter(k => k.imSpiel !== false);
 
@@ -1611,8 +1612,6 @@ function renderVote(){
   $("#vote").innerHTML = liste.map((k, n) => {
     const meins = !!ich && k.fans.some(d => d.id === ich);
     const favorit = spitze > 0 && k.fans.length === spitze;
-    const hinweis = k.umgekehrt
-      ? ` <span class="hint">· bisher nur umgekehrt gefahren (R${k.umgekehrt.round})</span>` : "";
     const sperre = !kannAbstimmen || !ich || speichert;
     const titel = !VOTE_URL ? "Abstimmen geht nur auf der Online-Seite"
                 : !ich ? "Erst oben auswählen, wer du bist" : "";
@@ -1622,7 +1621,7 @@ function renderVote(){
       <div class="spine" style="background:${k.fans.length ? "var(--human)" : "var(--line)"}"></div>
       <div class="who">
         <div class="nm">${k.gp}</div>
-        <div class="tm">${k.land}<span class="tag">${k.circuit}</span>${hinweis}</div>
+        <div class="tm">${k.land}<span class="tag">${k.circuit}</span></div>
         <div class="fans">${k.fans.map(d => d.tag).join(" · ")}</div>
       </div>
       <div class="vcount ${k.fans.length ? "" : "zero"}">${k.fans.length}<small>${k.fans.length === 1 ? "STIMME" : "STIMMEN"}</small></div>
@@ -1636,8 +1635,11 @@ function renderVote(){
     + (spitze > 0 ? ` · Favorit: <b>${liste.filter(k => k.fans.length === spitze).map(k => k.gp).join(", ")}</b>` : "");
 
   const fehlen = nochNichtGefahren().filter(k => k.imSpiel === false).map(k => k.gp);
-  $("#vote-note").textContent = fehlen.length
-    ? "Nicht in F1 25 enthalten und deshalb nicht wählbar: " + fehlen.join(", ") + "." : "";
+  const umgekehrt = RACES.filter(r => r.reverse).map(r => `${r.gp} (R${r.round})`);
+  $("#vote-note").textContent = [
+    umgekehrt.length ? "Schon gefahren, in umgekehrter Richtung: " + umgekehrt.join(", ") + "." : "",
+    fehlen.length ? "Nicht in F1 25 enthalten und deshalb nicht wählbar: " + fehlen.join(", ") + "." : ""
+  ].filter(Boolean).join(" ");
 }
 
 async function ladeStimmen(){
