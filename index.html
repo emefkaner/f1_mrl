@@ -829,6 +829,83 @@ const RACES = [
       { driver: "mauramir",    gap: "+54.710" },
     ]
   },
+  {
+    round: 14, gp: "Abu Dhabi", circuit: "Yas Marina Circuit", date: "2026-12-14", laps: 20,
+    /* Sprintwochenende. Der Sprint (21:01) kommt vollständig aus der
+       Spiel-CSV. Die Rennen-CSV (21:38) enthielt wieder nur die Sprint-
+       Wertung — derselbe Spielfehler wie in Madrid, Sprint und Rennen liefen
+       in einer Spielsitzung. Das Vorfallprotokoll darin ist echt und steht
+       unten. Strecke aus dem Replay-Dateinamen des Rennens.
+       Die Zielreihenfolge des Rennens ist von einem Foto der Zeitentafel in
+       Runde 20/20 abgelesen (archiv/fotos). Deren Spalte war "Intervall",
+       die gap-Werte hier sind daraus aufsummierte Rückstände auf den Sieger.
+       Siegerzeit und schnellste Runde standen nicht darauf. mauramirs 3 s
+       aus Runde 6 sind in den Intervallen vermutlich nicht enthalten, hätten
+       aber keine Position verschoben (Abstand nach vorn 14,8 s, nach hinten
+       10,7 s).
+       Spieler:in Ferrari = mauramir, Spieler:in Williams = l1chtfloh
+       (bestätigt, auf dem Foto auch namentlich). L1chtfloh fuhr wieder
+       Williams, deshalb steht team in seinen Zeilen.                       */
+    sprint: {
+      laps: 7,
+      fastestLap: "emefka",
+      results: [
+        { driver: "emefka",      gap: "10:25.538" },
+        { driver: "mauramir",    gap: "+9.237" },
+        { driver: "norris",      gap: "+10.144" },
+        { driver: "alonso",      gap: "+12.520" },
+        { driver: "russell",     gap: "+13.665" },
+        { driver: "piastri",     gap: "+14.060" },
+        { driver: "l1chtfloh",   gap: "+14.987", team: "Williams" },
+        { driver: "sainz",       gap: "+15.144" },
+        { driver: "huelkenberg", gap: "+16.386" },
+        { driver: "verstappen",  gap: "+16.945" },
+        { driver: "ocon",        gap: "+19.734" },
+        { driver: "antonelli",   gap: "+19.966" },
+        { driver: "bottas",      gap: "+20.491" },
+        { driver: "lindblad",    gap: "+21.217" },
+        { driver: "hamilton",    gap: "+21.417" },
+        { driver: "perez",       gap: "+22.059" },
+        { driver: "gasly",       gap: "+23.423" },
+        { driver: "lawson",      gap: "+23.795" },
+        { driver: "colapinto",   gap: "+24.242" },
+        { driver: "hadjar",      gap: "+27.087" },
+        { driver: "bearman",     gap: "+27.579" },
+        { driver: "stroll",      gap: "+28.411" },
+      ]
+    },
+    penalties: [
+      { t: "0:10.635",  lap: 1, driver: "l1chtfloh", what: "Schwere Kollision mit Piastri", pen: "10 Sek. Zeitstrafe",
+        note: "im Sprint" },
+      { t: "10:30.538", lap: 7, driver: "l1chtfloh", what: "Nicht erfüllte Strafe",          pen: "10 Sek.",
+        note: "im Sprint" },
+      { t: "7:42.264",  lap: 6, driver: "mauramir",  what: "Mehrere Warnungen",              pen: "3 Sek." },
+    ],
+    results: [
+      { driver: "emefka",      gap: "—" },
+      { driver: "l1chtfloh",   gap: "+14.064", team: "Williams" },
+      { driver: "mauramir",    gap: "+28.913" },
+      { driver: "russell",     gap: "+39.662" },
+      { driver: "verstappen",  gap: "+40.796" },
+      { driver: "alonso",      gap: "+48.083" },
+      { driver: "sainz",       gap: "+48.767" },
+      { driver: "huelkenberg", gap: "+50.614" },
+      { driver: "bearman",     gap: "+52.103" },
+      { driver: "ocon",        gap: "+52.589" },
+      { driver: "antonelli",   gap: "+52.819" },
+      { driver: "piastri",     gap: "+53.125" },
+      { driver: "norris",      gap: "+53.439" },
+      { driver: "hamilton",    gap: "+53.869" },
+      { driver: "perez",       gap: "+56.207" },
+      { driver: "lawson",      gap: "+57.339" },
+      { driver: "gasly",       gap: "+57.890" },
+      { driver: "lindblad",    gap: "+59.671" },
+      { driver: "colapinto",   gap: "+59.903" },
+      { driver: "bottas",      gap: "+1:00.870" },
+      { driver: "stroll",      gap: "+1:02.887" },
+      { driver: "hadjar",      gap: "+1:03.256" },
+    ]
+  },
 ];
 
 /* Navigation ganz oben. Neue Einträge einfach anhängen — Reihenfolge hier
