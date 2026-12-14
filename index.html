@@ -516,6 +516,7 @@ const RACES = [
   },
   {
     round: 9, gp: "Spielberg", circuit: "Red Bull Ring, umgekehrte Richtung", date: "2026-09-14", laps: 18,
+    reverse: true,   // zählt im KALENDER nicht als gefahren — das normale Layout steht noch aus
     fastestLap: "emefka",
     /* Erstes Rennen mit UDP-Mitschnitt (tools/udp_mitschnitt.py): Runden,
        Strecke und Sessiontyp stammen aus der Telemetrie, die Zeiten decken
@@ -920,6 +921,43 @@ const LINKS = [
   { label: "Setups",
     url:   "https://www.f1laps.com/f1-26/setups/",
     note:  "F1Laps: Setups je Auto und Strecke, für trocken und nass" },
+  { label: "Abstimmung",
+    url:   "#abstimmung",
+    note:  "Welche Strecke fahren wir als Nächstes?" },
+];
+
+/* Der echte F1-Kalender 2026, in dieser Reihenfolge. Daraus entsteht die
+   Abstimmung "Nächste Strecke": Alles, was hier steht und in RACES noch
+   nicht vorkommt, ist offen.
+     gp  = muss mit gp in RACES übereinstimmen — ein neues Rennen also mit
+           genau diesem Namen eintragen, sonst bleibt es als offen stehen.
+     id  = fester Schlüssel für die gespeicherten Stimmen, nie ändern.
+   Ein Rennen mit reverse: true (umgekehrte Strecke) hakt nichts ab.     */
+const KALENDER = [
+  { id: "melbourne",   gp: "Melbourne",         land: "Australien",     circuit: "Albert Park Circuit" },
+  { id: "shanghai",    gp: "Shanghai",          land: "China",          circuit: "Shanghai International Circuit" },
+  { id: "suzuka",      gp: "Suzuka",            land: "Japan",          circuit: "Suzuka International Racing Course" },
+  { id: "bahrain",     gp: "Bahrain",           land: "Bahrain",        circuit: "Bahrain International Circuit" },
+  { id: "jeddah",      gp: "Dschidda",          land: "Saudi-Arabien",  circuit: "Jeddah Corniche Circuit" },
+  { id: "miami",       gp: "Miami",             land: "USA",            circuit: "Miami International Autodrome" },
+  { id: "montreal",    gp: "Montreal",          land: "Kanada",         circuit: "Circuit Gilles Villeneuve" },
+  { id: "monaco",      gp: "Monaco",            land: "Monaco",         circuit: "Circuit de Monaco" },
+  { id: "catalunya",   gp: "Katalonien",        land: "Spanien",        circuit: "Circuit de Barcelona-Catalunya" },
+  { id: "spielberg",   gp: "Spielberg",         land: "Österreich",     circuit: "Red Bull Ring" },
+  { id: "silverstone", gp: "Silverstone",       land: "Großbritannien", circuit: "Silverstone Circuit" },
+  { id: "spa",         gp: "Spa-Francorchamps", land: "Belgien",        circuit: "Circuit de Spa-Francorchamps" },
+  { id: "hungaroring", gp: "Ungarn",            land: "Ungarn",         circuit: "Hungaroring" },
+  { id: "zandvoort",   gp: "Zandvoort",         land: "Niederlande",    circuit: "Circuit Zandvoort" },
+  { id: "monza",       gp: "Monza",             land: "Italien",        circuit: "Autodromo Nazionale Monza" },
+  { id: "madrid",      gp: "Madrid",            land: "Spanien",        circuit: "Madring" },
+  { id: "baku",        gp: "Baku",              land: "Aserbaidschan",  circuit: "Baku City Circuit" },
+  { id: "singapur",    gp: "Singapur",          land: "Singapur",       circuit: "Marina Bay Street Circuit" },
+  { id: "austin",      gp: "Austin",            land: "USA",            circuit: "Circuit of the Americas" },
+  { id: "mexiko",      gp: "Mexiko-Stadt",      land: "Mexiko",         circuit: "Autódromo Hermanos Rodríguez" },
+  { id: "brasilien",   gp: "Brasilien",         land: "Brasilien",      circuit: "Autódromo José Carlos Pace" },
+  { id: "lasvegas",    gp: "Las Vegas",         land: "USA",            circuit: "Las Vegas Strip Circuit" },
+  { id: "katar",       gp: "Katar",             land: "Katar",          circuit: "Lusail International Circuit" },
+  { id: "abudhabi",    gp: "Abu Dhabi",         land: "VAE",            circuit: "Yas Marina Circuit" },
 ];
 </script>
 
@@ -1111,10 +1149,39 @@ table.pens .pliga{
   font-weight:700;letter-spacing:.14em;text-transform:uppercase;vertical-align:1px
 }
 
+/* ── Abstimmung: nächste Strecke ───────────────────── */
+.vote-intro{margin:-4px 0 18px;color:var(--muted);font-size:14px;max-width:62ch}
+.vote-who{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:16px}
+.vote-who .lbl{
+  font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);margin-right:6px
+}
+.vote-who .chip[aria-pressed="true"]{background:var(--human);border-color:var(--human);color:#fff}
+.vrow{grid-template-columns:44px 5px 1fr auto auto}
+.vrow .fans{margin-top:3px;font-family:var(--mono);font-size:12px;color:var(--human)}
+.vrow .fans:empty{display:none}
+.vrow .hint{color:#61616c;text-transform:none;letter-spacing:.02em}
+.vcount{font-family:var(--mono);font-weight:700;font-size:19px;text-align:right;min-width:52px}
+.vcount small{font-size:10px;color:var(--muted);font-weight:400;display:block;letter-spacing:.1em}
+.vcount.zero{color:#3d3d46}
+.vbtn{
+  font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:2px;
+  padding:9px 12px;min-width:112px;cursor:pointer;transition:.15s ease
+}
+.vbtn:hover:not(:disabled){color:var(--white);border-color:var(--human)}
+.vbtn[aria-pressed="true"]{background:var(--human);border-color:var(--human);color:#fff}
+.vbtn:disabled{cursor:not-allowed;opacity:.45}
+.vbtn:focus-visible,.vote-who .chip:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+.vote-status{margin:12px 0 0;min-height:1.4em;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.vote-status.err{color:#ff5a4d}
 @media (max-width:620px){
   .row{grid-template-columns:38px 4px 1fr auto;gap:10px;padding-right:12px}
   .gap{display:none}
   .meta{gap:18px}
+  .vrow{grid-template-columns:38px 4px 1fr auto auto}
+  .vcount{min-width:30px}
+  .vbtn{min-width:0;padding:9px 10px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -1152,6 +1219,15 @@ table.pens .pliga{
     <h2>Rennergebnisse</h2>
     <div class="rounds" id="rounds" role="tablist"></div>
     <div id="race"></div>
+  </section>
+
+  <section id="abstimmung">
+    <h2>Nächste Strecke</h2>
+    <p class="vote-intro">Aus dem F1-Kalender 2026 noch nicht gefahren. Jeder von euch kann
+      beliebig viele Strecken ankreuzen — ganz oben steht, was die meisten fahren wollen.</p>
+    <div class="vote-who" id="vote-who"></div>
+    <div class="tower" id="vote"></div>
+    <p class="vote-status" id="vote-status" role="status" aria-live="polite"></p>
   </section>
 
   <footer>
@@ -1407,6 +1483,125 @@ function renderRounds(){
     c.addEventListener("click", () => renderRace(i)));
 }
 
+/* Abstimmung "Nächste Strecke". Die Stimmen liegen auf dem Webspace
+   (abstimmung.php neben dieser Seite). f1.emefka.com ist GitHub Pages ohne
+   PHP und fragt deshalb seitenübergreifend dort an. Ohne http(s), also als
+   lokale Datei oder Vorschau, gibt es keinen Server — dann nur die Liste. */
+const ICH_KEY  = "mrl-ich";
+const VOTE_URL = !/^https?:$/.test(location.protocol) ? null
+  : location.hostname === "f1.emefka.com" ? "https://www.emefka.com/f1/abstimmung.php"
+  : "abstimmung.php";
+const WIR = DRIVERS.filter(d => d.human);
+
+let stimmen = {};            // { emefka: { strecken: ["katar", …] }, … }
+let ich = null;
+try { ich = localStorage.getItem(ICH_KEY); } catch (e) {}
+if (!WIR.some(d => d.id === ich)) ich = null;
+let geladen = false, speichert = false;
+
+function offeneStrecken(){
+  return KALENDER
+    .map((k, i) => ({ ...k, i, umgekehrt: RACES.find(r => r.gp === k.gp && r.reverse) }))
+    .filter(k => !RACES.some(r => r.gp === k.gp && !r.reverse));
+}
+
+function voteMeldung(text, fehler){
+  const el = $("#vote-status");
+  el.textContent = text || "";
+  el.classList.toggle("err", !!fehler);
+}
+
+function renderVote(){
+  const kannAbstimmen = !!VOTE_URL && geladen;
+
+  $("#vote-who").innerHTML = `<span class="lbl">Ich bin</span>` + WIR.map(d =>
+    `<button class="chip" type="button" data-ich="${d.id}" aria-pressed="${d.id === ich}">${d.tag}</button>`
+  ).join("");
+
+  const liste = offeneStrecken()
+    .map(k => ({ ...k, fans: WIR.filter(d => (stimmen[d.id]?.strecken || []).includes(k.id)) }))
+    .sort((a, b) => b.fans.length - a.fans.length || a.i - b.i);
+  const spitze = liste[0]?.fans.length || 0;
+
+  $("#vote").innerHTML = liste.map((k, n) => {
+    const meins = !!ich && k.fans.some(d => d.id === ich);
+    const favorit = spitze > 0 && k.fans.length === spitze;
+    const hinweis = k.umgekehrt
+      ? ` <span class="hint">· bisher nur umgekehrt gefahren (R${k.umgekehrt.round})</span>` : "";
+    const sperre = !kannAbstimmen || !ich || speichert;
+    const titel = !VOTE_URL ? "Abstimmen geht nur auf der Online-Seite"
+                : !ich ? "Erst oben auswählen, wer du bist" : "";
+    return `
+    <div class="row vrow ${favorit ? "p1" : ""}">
+      <div class="pos">${n + 1}</div>
+      <div class="spine" style="background:${k.fans.length ? "var(--human)" : "var(--line)"}"></div>
+      <div class="who">
+        <div class="nm">${k.gp}</div>
+        <div class="tm">${k.land}<span class="tag">${k.circuit}</span>${hinweis}</div>
+        <div class="fans">${k.fans.map(d => d.tag).join(" · ")}</div>
+      </div>
+      <div class="vcount ${k.fans.length ? "" : "zero"}">${k.fans.length}<small>${k.fans.length === 1 ? "STIMME" : "STIMMEN"}</small></div>
+      <button class="vbtn" type="button" data-strecke="${k.id}" aria-pressed="${meins}"
+        ${sperre ? "disabled" : ""} ${titel ? `title="${titel}"` : ""}>${meins ? "✓ Dabei" : "+ Stimme"}</button>
+    </div>`;
+  }).join("");
+}
+
+async function ladeStimmen(){
+  if (!VOTE_URL){ voteMeldung("Abstimmen geht nur auf der Online-Seite."); return; }
+  try {
+    const r = await fetch(VOTE_URL, { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    stimmen = (await r.json()).stimmen || {};
+    geladen = true;
+    voteMeldung(ich ? "" : "Wähle oben, wer du bist — dann kannst du abstimmen.");
+  } catch (e) {
+    voteMeldung("Stimmen konnten nicht geladen werden (" + e.message + ").", true);
+  }
+  renderVote();
+}
+
+async function stimmeUmschalten(id){
+  if (!ich || !geladen || speichert) return;
+  const offen = new Set(offeneStrecken().map(k => k.id));
+  const alt = (stimmen[ich]?.strecken || []).filter(x => offen.has(x));
+  const neu = alt.includes(id) ? alt.filter(x => x !== id) : [...alt, id];
+  const vorher = stimmen;
+  stimmen = { ...stimmen, [ich]: { ...(stimmen[ich] || {}), strecken: neu } };
+  speichert = true;
+  voteMeldung("Speichere …");
+  renderVote();
+  try {
+    const r = await fetch(VOTE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ wer: ich, strecken: neu }),
+    });
+    const antwort = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(antwort.fehler || "HTTP " + r.status);
+    stimmen = antwort.stimmen || {};
+    voteMeldung("Gespeichert.");
+  } catch (e) {
+    stimmen = vorher;
+    voteMeldung("Nicht gespeichert: " + e.message, true);
+  }
+  speichert = false;
+  renderVote();
+}
+
+$("#vote-who").addEventListener("click", e => {
+  const b = e.target.closest("button[data-ich]");
+  if (!b) return;
+  ich = b.dataset.ich;
+  try { localStorage.setItem(ICH_KEY, ich); } catch (err) {}
+  if (geladen) voteMeldung("");
+  renderVote();
+});
+$("#vote").addEventListener("click", e => {
+  const b = e.target.closest("button[data-strecke]");
+  if (b && !b.disabled) stimmeUmschalten(b.dataset.strecke);
+});
+
 renderNav();
 renderHead();
 renderTower();
@@ -1414,6 +1609,8 @@ renderConstructors();
 renderMatrix();
 renderRounds();
 renderRace(RACES.length - 1);
+renderVote();
+ladeStimmen();
 </script>
 </body>
 </html>
